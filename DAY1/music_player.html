@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Music Player</title>
     <link rel="stylesheet" href="music_player.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1CmZ6Y6Yy7b6k9c2e8pGQ7q4ZfK3Q2K2b1q1Y1c1Y1c1Y1c1Y1c1Y1c1Y1c1Y1c" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <script src="https://kit.fontawesome.com/2edf21fd6c.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
                     </div>
                 </div>
                 </nav>
-                <img src="https://images.hdqwalls.com/wallpapers/demi-lovato-singing-5o.jpg" class="song-img">
+                <img src="DAY3/WhatsApp Image 2025-11-18 at 00.33.36_7e3848cc.jpg" class="song-img" alt="song image" style="border:4px solid #fff;">
                 <h1>Despacito</h1>
                 <p>Luis Fonsi Ft. Puerto Rican</p>
                   <audio  id="song">
@@ -39,41 +40,47 @@
 
     </div>
     <script>
-        let progress= document.getElementById("progress");
-        let song=document.getElementById("song");
-        let ctrlIcon = document.getElementById("ctrlIcon");
+        const progress = document.getElementById('progress');
+        const song = document.getElementById('song');
+        const ctrlIcon = document.getElementById('ctrlIcon');
 
-        song.onloadedmetadata = function(){
-            progress.max = song.duration;
-            progress.value = song.currentTime;
+        // When metadata loads set progress max
+        song.addEventListener('loadedmetadata', () => {
+            progress.max = Math.floor(song.duration) || 0;
+            progress.value = 0;
+        });
 
-        }
+        // Update range as the song plays
+        song.addEventListener('timeupdate', () => {
+            progress.value = Math.floor(song.currentTime);
+        });
+
         function playPause(){
-            if(ctrlIcon.classList.contains("fa-pause")){
-                song.pause();
-                ctrlIcon.classList.remove("fa-pause");
-                ctrlIcon.classList.add("fa-play");
-            }
-            else{
+            if(song.paused){
                 song.play();
-                ctrlIcon.classList.add("fa-pause");
-                ctrlIcon.classList.remove("fa-play");
+                ctrlIcon.classList.remove('fa-play');
+                ctrlIcon.classList.add('fa-pause');
+            } else {
+                song.pause();
+                ctrlIcon.classList.remove('fa-pause');
+                ctrlIcon.classList.add('fa-play');
             }
         }
-        if(song.play()){
-            setInterval(()=>{
-                progress.value = song.currentTime;
 
-            },500);
-        }
-        progress.onchange=function(){
-            song.play();
+        // Seek when the user moves the range input
+        progress.addEventListener('input', () => {
             song.currentTime = progress.value;
-               ctrlIcon.classList.add("fa-pause");
-                ctrlIcon.classList.remove("fa-play");
+        });
 
-        }
-
-        </script>
+        // Ensure UI reflects playback state if playback is changed elsewhere
+        song.addEventListener('play', () => {
+            ctrlIcon.classList.remove('fa-play');
+            ctrlIcon.classList.add('fa-pause');
+        });
+        song.addEventListener('pause', () => {
+            ctrlIcon.classList.remove('fa-pause');
+            ctrlIcon.classList.add('fa-play');
+        });
+    </script>
 </body>
 </html>
